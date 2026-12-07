@@ -1,0 +1,46 @@
+App recovery not run: Streamlit not installed. Full discovery reports dependency import error. No real MP3 files.
+test_data_dir_comes_from_the_environment_not_a_hardcoded_home (test_audio.AudioDiscoveryTests.test_data_dir_comes_from_the_environment_not_a_hardcoded_home) ... ok
+test_decoder_rejects_empty_and_garbage_and_missing (test_audio.AudioDiscoveryTests.test_decoder_rejects_empty_and_garbage_and_missing) ... ok
+test_scan_matches_nested_numeric_names_and_ignores_other_files (test_audio.AudioDiscoveryTests.test_scan_matches_nested_numeric_names_and_ignores_other_files) ... ok
+test_unreadable_duplicate_loses_to_a_readable_file (test_audio.AudioDiscoveryTests.test_unreadable_duplicate_loses_to_a_readable_file) ... ok
+test_cleaning_rules_without_audio (test_audio.CleaningTests.test_cleaning_rules_without_audio) ... ok
+test_loader_strips_headers_ignores_extra_columns_and_keeps_first_duplicate (test_audio.CleaningTests.test_loader_strips_headers_ignores_extra_columns_and_keeps_first_duplicate) ... ok
+test_missing_and_unreadable_audio_are_dropped_only_when_files_exist (test_audio.CleaningTests.test_missing_and_unreadable_audio_are_dropped_only_when_files_exist) ... ok
+test_this_environment_reports_its_decoder (test_audio.DecoderAvailabilityTests.test_this_environment_reports_its_decoder) ... ok
+test_ratings_only_catalog_still_plans_but_is_not_playable (test_audio.PlayableRecommendationTests.test_ratings_only_catalog_still_plans_but_is_not_playable) ... ok
+test_unreadable_or_missing_files_are_not_recommended_when_audio_exists (test_audio.PlayableRecommendationTests.test_unreadable_or_missing_files_are_not_recommended_when_audio_exists) ... ok
+test_audio_files_if_present (test_deam_integration.DeamAnnotationTests.test_audio_files_if_present) ... skipped 'No MP3 files under /mnt/data/deam_release/ai-for-healthcare-final/data/DEAM. Annotation session was built; playback is not verified.'
+test_ratings_and_session_rules (test_deam_integration.DeamAnnotationTests.test_ratings_and_session_rules) ... ok
+test_direct_remains_farther_when_the_target_neighborhood_is_sparse (test_fairness.LegitimateDifferenceTests.test_direct_remains_farther_when_the_target_neighborhood_is_sparse) ... ok
+test_equal_moods_do_not_give_one_condition_the_five_closest_songs (test_fairness.OrderBiasTests.test_equal_moods_do_not_give_one_condition_the_five_closest_songs) ... ok
+test_iso_first_and_direct_first_select_different_songs (test_fairness.OrderBiasTests.test_iso_first_and_direct_first_select_different_songs) ... ok
+test_joint_assignment_is_order_independent_and_optimal (test_fairness.OrderBiasTests.test_joint_assignment_is_order_independent_and_optimal) ... ok
+test_joint_result_does_not_depend_on_catalog_order (test_fairness.OrderBiasTests.test_joint_result_does_not_depend_on_catalog_order) ... ok
+test_direct_b_excludes_a (test_final_evaluation.FinalEvaluationTests.test_direct_b_excludes_a) ... ok
+test_factorial_reproducible (test_final_evaluation.FinalEvaluationTests.test_factorial_reproducible) ... ok
+test_five_methods_unique_and_balanced_optimal (test_final_evaluation.FinalEvaluationTests.test_five_methods_unique_and_balanced_optimal) ... ok
+test_linear_endpoints_and_minimax (test_final_evaluation.FinalEvaluationTests.test_linear_endpoints_and_minimax) ... ok
+test_replan_b_starts_from_fresh_mood_and_excludes_a (test_final_evaluation.FinalEvaluationTests.test_replan_b_starts_from_fresh_mood_and_excludes_a) ... ok
+test_distance_matches_manual_euclidean_and_gap_flag (test_playlist.RetrievalTests.test_distance_matches_manual_euclidean_and_gap_flag) ... ok
+test_empty_catalog_is_rejected (test_playlist.RetrievalTests.test_empty_catalog_is_rejected) ... ok
+test_insufficient_songs_raise (test_playlist.RetrievalTests.test_insufficient_songs_raise) ... ok
+test_iso_first_on_a_perfect_grid_hits_every_iso_waypoint (test_playlist.RetrievalTests.test_iso_first_on_a_perfect_grid_hits_every_iso_waypoint) ... ok
+test_joint_why_card_does_not_claim_an_independent_nearest_neighbor (test_playlist.RetrievalTests.test_joint_why_card_does_not_claim_an_independent_nearest_neighbor) ... ok
+test_lower_id_does_not_beat_a_closer_song (test_playlist.RetrievalTests.test_lower_id_does_not_beat_a_closer_song) ... ok
+test_nearest_neighbor_euclidean_distance_and_song_id_tie_break (test_playlist.RetrievalTests.test_nearest_neighbor_euclidean_distance_and_song_id_tie_break) ... ok
+test_no_song_is_reused_within_or_across_playlists (test_playlist.RetrievalTests.test_no_song_is_reused_within_or_across_playlists) ... ok
+test_output_does_not_depend_on_row_order (test_playlist.RetrievalTests.test_output_does_not_depend_on_row_order) ... ok
+test_repeated_calls_match (test_playlist.RetrievalTests.test_repeated_calls_match) ... ok
+test_sparse_corner_flags_every_step (test_playlist.RetrievalTests.test_sparse_corner_flags_every_step) ... ok
+test_why_card_for_legacy_closest_song (test_playlist.RetrievalTests.test_why_card_for_legacy_closest_song) ... ok
+test_current_equals_target (test_playlist.WaypointTests.test_current_equals_target) ... ok
+test_direct_path_is_five_copies_of_the_target (test_playlist.WaypointTests.test_direct_path_is_five_copies_of_the_target) ... ok
+test_extreme_corners_stay_on_the_scale_and_are_evenly_spaced (test_playlist.WaypointTests.test_extreme_corners_stay_on_the_scale_and_are_evenly_spaced) ... ok
+test_iso_from_tense_to_calm_has_five_even_steps (test_playlist.WaypointTests.test_iso_from_tense_to_calm_has_five_even_steps) ... ok
+test_mood_rejects_values_outside_1_to_9 (test_playlist.WaypointTests.test_mood_rejects_values_outside_1_to_9) ... ok
+test_paths_are_deterministic (test_playlist.WaypointTests.test_paths_are_deterministic) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 1.293s
+
+OK (skipped=1)

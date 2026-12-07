@@ -1,0 +1,11 @@
+participant_id,position,condition,valence_before,arousal_before,valence_after,arousal_after,satisfaction,perceived_fit,recognised_song,transition_naturalness,target_valence_goal,target_arousal_goal,improvement,source,target_valence_waypoint,target_arousal_waypoint,song_valence,song_arousal,baseline_waypoint_gap,baseline_song_gap
+P01,B,iso,4.0,7.0,5,6,6,4,No,5,7.0,3.0,1.3944487245360109,automated_persona_qa_generated_responses,3.0,8.0,3.5,7.0,1.4142135623730951,0.5
+P04,B,iso,3.0,4.0,5,5,5,6,No,5,6.0,5.0,2.1622776601683795,automated_persona_qa_generated_responses,3.0,3.0,3.1,3.0,1.0,1.004987562112089
+P07,B,iso,4.0,3.0,4,3,5,4,No,5,7.0,6.0,0.0,automated_persona_qa_generated_responses,4.0,3.0,4.1,3.0,0.0,0.09999999999999964
+P08,B,iso,4.0,6.0,3,5,6,3,No,4,6.0,4.0,-0.33385053542218923,automated_persona_qa_generated_responses,4.0,6.0,4.0,5.9,0.0,0.09999999999999964
+P11,B,iso,5.0,4.0,5,3,4,3,No,5,6.0,3.0,0.41421356237309515,automated_persona_qa_generated_responses,4.0,5.0,4.0,5.0,1.4142135623730951,1.4142135623730951
+P12,B,iso,4.0,6.0,5,6,3,4,No,4,6.0,4.0,0.5923591472464005,automated_persona_qa_generated_responses,3.0,6.0,3.0,5.8,1.0,1.019803902718557
+P14,B,iso,6.0,5.0,7,5,3,3,No,4,6.0,4.0,-0.41421356237309515,automated_persona_qa_generated_responses,5.0,5.0,5.0,5.0,1.0,1.0
+P15,B,iso,4.0,3.0,7,5,4,5,No,6,8.0,8.0,3.240846577264469,automated_persona_qa_generated_responses,5.0,3.0,4.9,3.0,1.0,0.9000000000000004
+P17,B,iso,5.0,5.0,6,4,4,3,No,6,7.0,5.0,0.5857864376269049,automated_persona_qa_generated_responses,5.0,5.0,5.0,5.0,0.0,0.0
+P19,B,iso,7.0,4.0,8,4,3,3,Yes,6,7.0,7.0,-0.16227766016837952,automated_persona_qa_generated_responses,6.0,4.0,6.0,4.1,1.0,1.004987562112089

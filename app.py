@@ -22,6 +22,7 @@ from isoharmonix.planner import (  # noqa: E402
     Mood,
     SongRetriever,
     build_session,
+    replan_second_playlist,
 )
 from isoharmonix.rules import (  # noqa: E402
     GAP_WARNING,
@@ -32,7 +33,7 @@ from isoharmonix.study_data import PreparedAudioError, load_prepared_audio  # no
 
 
 PILOT_MODE = True
-STUDY_DATA_DIR = ROOT / "study" / "data"
+STUDY_DATA_DIR = ROOT / "study" / "data" / "protocol_v2"
 OUTPUT_DIR = STUDY_DATA_DIR / "pilot" if PILOT_MODE else STUDY_DATA_DIR
 COUNTERBALANCE_PATH = ROOT / "study" / (
     "counterbalancing_pilot.csv" if PILOT_MODE else "counterbalancing.csv"
@@ -45,7 +46,7 @@ OUTPUT_FILES = {
 }
 SESSION_LOG_COLUMNS = [
     "participant_id", "session_date", "researcher", "start_time",
-    "end_time", "app_problems", "notes",
+    "end_time", "app_problems", "notes", "protocol_version", "source",
 ]
 CONSENT_TEXT = """**IsoHarmonix: music and everyday mood**
 
@@ -63,7 +64,8 @@ makes you uncomfortable, you can stop at any time.
 
 **Your data.** We do not record your name with your answers. We use a participant
 number instead. Only the project team can see the data, and we only report combined,
-anonymous results. You can ask us to delete your data until 17 November 2026.
+anonymous results. This revision is for technical pilot testing only; do not enter
+real participant data until the team has approved an updated consent and withdrawal plan.
 
 **Your choice.** Taking part is voluntary. You can skip any question or stop at any
 time, with no problem at all.
@@ -72,7 +74,7 @@ time, with no problem at all.
 MOOD_ANCHORS = (
     "Pleasant: 1 = very unhappy, sad; 5 = neutral; 9 = very happy, pleased",
     "Energy: 1 = very calm, relaxed, sleepy; 5 = neutral; "
-    "9 = very excited, alert, tense",
+    "9 = very excited, alert, wide awake",
 )
 MOOD_LABELS = {
     "target_pleasant": "Pleasant feeling you would like",
@@ -256,6 +258,8 @@ def initialize_state(
             "second_pre": None,
             "break_started_at": None,
             "skipped_clips": [],
+            "clip_events": [],
+            "clip_opened_at": None,
             "last_completed_step": None,
             "resume_count": 0,
             "app_problems": [],
@@ -307,6 +311,8 @@ def checkpoint_payload(state: dict) -> dict:
         "stage": state["stage"],
         "last_completed_step": state.get("last_completed_step"),
         "skipped_clips": state.get("skipped_clips", []),
+        "clip_events": state.get("clip_events", []),
+        "clip_opened_at": state.get("clip_opened_at"),
         "resume_count": int(state.get("resume_count", 0)),
         "app_problems": state.get("app_problems", []),
     }
@@ -355,6 +361,8 @@ def state_from_checkpoint(payload: dict) -> dict:
         "stage": payload["stage"],
         "last_completed_step": payload.get("last_completed_step"),
         "skipped_clips": payload.get("skipped_clips", []),
+        "clip_events": payload.get("clip_events", []),
+        "clip_opened_at": None,  # resumed page starts a new observation window
         "resume_count": int(payload.get("resume_count", 0)),
         "app_problems": payload.get("app_problems", []),
         "saved": False,
@@ -422,6 +430,10 @@ def advance_current_clip(state: dict, skip_reason: str | None = None) -> None:
         "song_id": int(row["song_id"]),
         "timestamp": timestamp,
     }
+    opened = state.get("clip_opened_at")
+    elapsed = max(0.0, (datetime.fromisoformat(timestamp) - datetime.fromisoformat(opened)).total_seconds()) if opened else None
+    state.setdefault("clip_events", []).append({**completed, "opened_at": opened, "elapsed_seconds": elapsed, "skipped": skip_reason is not None, "skip_reason": skip_reason or ""})
+    state["clip_opened_at"] = None
     state["last_completed_step"] = completed
     if skip_reason is not None:
         skipped = {**completed, "reason": skip_reason}
@@ -450,6 +462,8 @@ def render_playlist() -> None:
     playlist = st.session_state["playlists"][condition]
     song_index = st.session_state["song_index"]
     row = playlist.iloc[song_index]
+    if not st.session_state.get("clip_opened_at"):
+        st.session_state["clip_opened_at"] = datetime.now(timezone.utc).isoformat()
 
     st.header(f"Playlist {playlist_label}")
     st.caption(f"Clip {song_index + 1} of 5")
@@ -561,7 +575,7 @@ def break_remaining_seconds(started: datetime, now: datetime) -> int:
     return max(0, 180 - int((now - started).total_seconds()))
 
 
-def render_second_pre() -> None:
+def render_second_pre(retriever: SongRetriever | None = None) -> None:
     """Collect the mood re-measurement before Playlist B."""
     st.header("Take a short moment before continuing")
     st.write(
@@ -574,6 +588,16 @@ def render_second_pre() -> None:
         pre_arousal = st.slider(MOOD_LABELS["current_energy"], 1, 9, 5)
         submitted = st.form_submit_button("Continue to Playlist B", type="primary")
     if submitted:
+        if retriever is None:
+            st.error("Catalog unavailable; cannot replan the next playlist.")
+            return
+        order = st.session_state["condition_order"]
+        try:
+            revised = replan_second_playlist(retriever, st.session_state["playlists"][order[0]], order[1], Mood(pre_valence, pre_arousal), st.session_state["target"])
+        except (ValueError, RuntimeError) as error:
+            st.error(f"Cannot plan Playlist B: {error}")
+            return
+        st.session_state["playlists"][order[1]] = revised
         st.session_state["second_pre"] = {
             "valence": pre_valence,
             "arousal": pre_arousal,
@@ -612,6 +636,8 @@ def update_session_log(state: dict, end_time: str = "") -> None:
     notes = {
         "last_completed_step": state.get("last_completed_step"),
         "skipped_clips": state.get("skipped_clips", []),
+        "clip_events": state.get("clip_events", []),
+        "clip_opened_at": state.get("clip_opened_at"),
         "resume_count": int(state.get("resume_count", 0)),
     }
     if transition_naturalness:
@@ -624,6 +650,8 @@ def update_session_log(state: dict, end_time: str = "") -> None:
         "end_time": end_time,
         "app_problems": "; ".join(state.get("app_problems", [])),
         "notes": json.dumps(notes, sort_keys=True),
+        "protocol_version": "v2-pilot",
+        "source": "technical_pilot",
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -674,6 +702,8 @@ def save_responses(state: dict | None = None) -> None:
         "preferred_playlist": state["final_preference"],
         "noticed_difference": state["noticed_difference"],
         "comments": state["comment"],
+        "protocol_version": "v2-pilot",
+        "source": "technical_pilot",
     }
     ratings = []
     songs_played = []
@@ -697,10 +727,14 @@ def save_responses(state: dict | None = None) -> None:
                 "satisfaction": response["satisfaction"],
                 "perceived_fit": response["perceived_fit"],
                 "recognised_song": response["recognised_song"],
+                "transition_naturalness": response.get("transition_naturalness"),
             }
         )
         playlist = state["playlists"][condition]
         for _, song in playlist.iterrows():
+            events = [e for e in state.get("clip_events", []) if e["condition"] == condition and e["step"] == int(song["step"])]
+            event = events[-1] if events else {}
+            elapsed = event.get("elapsed_seconds")
             songs_played.append(
                 {
                     "participant_id": participant_id,
@@ -715,6 +749,13 @@ def save_responses(state: dict | None = None) -> None:
                     "song_arousal": float(song["song_arousal"]),
                     "distance": float(song["distance"]),
                     "gap_warning": bool(song["gap_warning"]),
+                    "skipped": event.get("skipped"),
+                    "skip_reason": event.get("skip_reason"),
+                    "clip_opened_at": event.get("opened_at"),
+                    "clip_ended_at": event.get("timestamp"),
+                    "elapsed_seconds": elapsed,
+                    "rapid_click_flag": elapsed < 40 if elapsed is not None else None,
+                    "measurement_kind": "page_elapsed_not_playback" if event else "unknown",
                 }
             )
     _write_csv_atomic(
@@ -724,7 +765,7 @@ def save_responses(state: dict | None = None) -> None:
             "participant_id", "order", "playlist_A_condition", "playlist_B_condition",
             "age_18_plus", "consent", "age_group", "gender", "ethnicity",
             "music_for_mood", "music_hours", "target_valence", "target_arousal",
-            "close_to_target_flag", "preferred_playlist", "noticed_difference", "comments",
+            "close_to_target_flag", "preferred_playlist", "noticed_difference", "comments", "protocol_version", "source",
         ],
     )
     _write_csv_atomic(
@@ -733,7 +774,7 @@ def save_responses(state: dict | None = None) -> None:
         [
             "participant_id", "position", "condition", "valence_before",
             "arousal_before", "valence_after", "arousal_after", "satisfaction",
-            "perceived_fit", "recognised_song",
+            "perceived_fit", "recognised_song", "transition_naturalness",
         ],
     )
     _write_csv_atomic(
@@ -742,7 +783,8 @@ def save_responses(state: dict | None = None) -> None:
         [
             "participant_id", "position", "condition", "step", "n_steps",
             "target_valence", "target_arousal", "song_id", "song_valence",
-            "song_arousal", "distance", "gap_warning",
+            "song_arousal", "distance", "gap_warning", "skipped", "skip_reason",
+            "clip_opened_at", "clip_ended_at", "elapsed_seconds", "rapid_click_flag", "measurement_kind",
         ],
     )
     update_session_log(state, end_time=timestamp.isoformat())
@@ -873,9 +915,7 @@ def render_start(songs: pd.DataFrame, retriever: SongRetriever) -> None:
                 "Prefer not to say",
             ],
         )
-        gender_self_description = ""
-        if gender == "Prefer to self-describe":
-            gender_self_description = st.text_input("Prefer to self-describe")
+        gender_self_description = st.text_input("If you prefer to self-describe, enter here (optional)")
         ethnicity = st.multiselect(
             "Which ethnic background(s) best describe you? (choose all that apply)",
             [
@@ -886,13 +926,11 @@ def render_start(songs: pd.DataFrame, retriever: SongRetriever) -> None:
                 "Native American or Alaska Native",
                 "Native Hawaiian or Pacific Islander",
                 "White",
-                "Other: ___",
+                "Other",
                 "Prefer not to say",
             ],
         )
-        ethnicity_other = ""
-        if "Other: ___" in ethnicity:
-            ethnicity_other = st.text_input("Other ethnic background")
+        ethnicity_other = st.text_input("If you selected Other, describe here (optional)")
         music_for_mood = st.selectbox(
             "How often do you listen to music to change or manage your mood?",
             ["", "Never", "Rarely", "Sometimes", "Often", "Almost every day"],
@@ -910,9 +948,12 @@ def render_start(songs: pd.DataFrame, retriever: SongRetriever) -> None:
             targets,
             format_func=describe_target,
         )
+        st.caption("Only targets with enough nearby songs are offered. A close initial and desired mood may produce very similar playlists.")
+        confirm_close = st.checkbox("I confirm my desired mood even if it is close to my current mood.")
         submitted = st.form_submit_button("Start study", type="primary")
 
-    assignment = counterbalance_assignment(participant_id.strip()) if submitted else None
+    participant_id = participant_id.strip().upper()
+    assignment = counterbalance_assignment(participant_id) if submitted else None
     if submitted and not participant_id.strip():
         st.warning("Please enter your assigned participant ID.")
     elif submitted and assignment is None:
@@ -925,12 +966,14 @@ def render_start(songs: pd.DataFrame, retriever: SongRetriever) -> None:
     elif submitted and checkpoint_path(participant_id.strip()).is_file():
         st.session_state["resume_prompt"] = participant_id.strip()
         st.rerun()
+    elif submitted and np.linalg.norm(np.array([current_valence, current_arousal])-np.array(target)) < 2 and not confirm_close:
+        st.warning("Your chosen mood is close to your current mood. Please confirm or choose another target.")
     elif submitted:
         background = {
             "age_group": age_group,
-            "gender": gender_self_description if gender == "Prefer to self-describe" else gender,
+            "gender": (gender_self_description.strip() or gender) if gender == "Prefer to self-describe" else gender,
             "ethnicity": "; ".join(
-                ethnicity + ([ethnicity_other] if ethnicity_other else [])
+                [(ethnicity_other.strip() or "Other") if item == "Other" else item for item in ethnicity]
             ),
             "music_for_mood": music_for_mood,
             "music_hours": music_hours,
@@ -961,6 +1004,10 @@ def main() -> None:
     """Run the Streamlit study interface."""
     st.set_page_config(page_title="IsoHarmonix Study", page_icon="🎵")
     apply_styles()
+    if not PILOT_MODE:
+        st.error("Formal enrollment disabled in this candidate: updated consent, course approval, real playback and browser verification required.")
+        return
+    st.warning("Technical pilot only — do not enter real participant data.")
     st.title("IsoHarmonix Music Study")
     st.caption(
         "You'll listen to two short music playlists and rate how you feel before and "
@@ -1008,12 +1055,14 @@ def main() -> None:
     elif stage == "break":
         render_break()
     elif stage == "second_pre":
-        render_second_pre()
+        render_second_pre(retriever)
     elif stage == "final":
         render_final()
     elif stage == "complete":
         st.success("Thank you!")
-        st.write("Your responses have been recorded.")
+        st.write("Your pilot responses have been recorded.")
+        st.write("Debrief: one playlist gradually shifted from your reported mood; the other targeted your desired mood throughout. This is not treatment.")
+        st.write("If listening caused discomfort, stop and seek support. Cornell Health CAPS is available; in the US, call or text 988 for crisis support.")
         if PILOT_MODE and st.button("Start another pilot session"):
             reset_study()
 

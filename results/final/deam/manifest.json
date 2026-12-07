@@ -1,0 +1,21 @@
+{
+  "source": "deam_ratings_only",
+  "rows": 1623,
+  "catalog_sha256": "144cf45a36b41ee8eeb9f33395334dedfec93bb989e6f655eef81c4057f1ce65",
+  "seed": 42,
+  "scenarios": 300,
+  "configurations": 45,
+  "records": 13500,
+  "supported_targets": 36,
+  "cleaning": {
+    "Raw songs": 1802,
+    "Dropped, missing rating": 0,
+    "Dropped, rating out of 1-9": 0,
+    "Dropped, missing audio": "skipped (no MP3 files found)",
+    "Dropped, unreadable audio": "skipped (no MP3 files found)",
+    "Spread cutoff": 1.885,
+    "Dropped, high rater spread (> 1.885)": 179,
+    "Clean songs": 1623
+  },
+  "scope": "Retrieval only, no audio or human outcome"
+}

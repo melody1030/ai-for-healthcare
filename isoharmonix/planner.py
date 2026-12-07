@@ -413,3 +413,27 @@ def _balance_group(slot_indexes, song_rows, slots, coords, ids, target) -> dict[
         received[condition] += 1
         last = condition
     return assignment
+
+
+def replan_second_playlist(retriever: SongRetriever, first_playlist: pd.DataFrame,
+                           condition: str, current: Mood, target: Mood,
+                           n_steps: int = N_STEPS) -> pd.DataFrame:
+    """Replan only B against its fresh baseline, excluding already allocated A songs.
+
+    This is a sequential constrained assignment, NOT a two-period joint optimum.
+    Keep A unchanged, even when some of its clips were skipped.
+    """
+    n_steps = _check_steps(n_steps)
+    path = plan_path(condition, current, target, n_steps)
+    keep = np.flatnonzero(~np.isin(retriever.ids, first_playlist.song_id.to_numpy()))
+    if len(keep) < n_steps:
+        raise RuntimeError('Not enough unused songs for the second playlist')
+    cost = np.linalg.norm(path[:, None, :] - retriever.coords[keep][None, :, :], axis=2)
+    r, c = linear_sum_assignment(cost + retriever.ids[keep] * 1e-12)
+    rows = []
+    for i, j in sorted(zip(r, c)):
+        row = _make_row(condition, i+1, n_steps, path[i], retriever.songs.iloc[keep[j]], cost[i,j], 'joint')
+        row['why'] = (f"Step {i+1}: assigned by minimum-cost matching to the fresh baseline path, "
+                      f"excluding Playlist A songs (distance {cost[i,j]:.2f}).")
+        rows.append(row)
+    return pd.DataFrame(rows, columns=SESSION_COLUMNS)

@@ -1,1 +1,1 @@
-participant_id,session_date,researcher,start_time,end_time,app_problems,notes
+participant_id,session_date,researcher,start_time,end_time,app_problems,notes,protocol_version,source

@@ -1,6 +1,6 @@
 # IsoHarmonix Questionnaire
 
-**Version:** 0.1 (draft for team review) · Goes with [`study_protocol.md`](study_protocol.md)
+**Version:** 2.0 technical pilot only (not approved for human enrollment) · Goes with [`study_protocol.md`](study_protocol.md)
 
 Use this text when building the Google Form or the app's form. The `variable_name` in
 each item is the column name in the data files, so please keep them the same.
@@ -37,7 +37,8 @@ each item is the column name in the data files, so please keep them the same.
 >
 > **Your data.** We do not record your name with your answers. We use a participant
 > number instead. Only the project team can see the data, and we only report combined,
-> anonymous results. You can ask us to delete your data until 17 November 2026.
+> anonymous results. This revision is for technical pilot testing only; do not enter
+> real participant data until the team has approved an updated consent and withdrawal plan.
 >
 > **Your choice.** Taking part is voluntary. You can skip any question or stop at any
 > time, with no problem at all.
@@ -60,7 +61,7 @@ people. You can skip any of them.
 |---|---|---|---|
 | 1.1 | What is your age group? | 18-21 · 22-25 · 26-30 · 31-40 · over 40 · Prefer not to say | `age_group` |
 | 1.2 | What is your gender? | Woman · Man · Non-binary · Prefer to self-describe: ___ · Prefer not to say | `gender` |
-| 1.3 | Which ethnic background(s) best describe you? (choose all that apply) | Asian · Black or African American · Hispanic or Latino/a/x · Middle Eastern or North African · Native American or Alaska Native · Native Hawaiian or Pacific Islander · White · Other: ___ · Prefer not to say | `ethnicity` |
+| 1.3 | Which ethnic background(s) best describe you? (choose all that apply) | Asian · Black or African American · Hispanic or Latino/a/x · Middle Eastern or North African · Native American or Alaska Native · Native Hawaiian or Pacific Islander · White · Other · Prefer not to say | `ethnicity` |
 | 1.4 | How often do you listen to music to change or manage your mood? | Never · Rarely · Sometimes · Often · Almost every day | `music_for_mood` |
 | 1.5 | How many hours of music do you listen to on a typical day? | Less than 1 · 1-2 · 2-4 · More than 4 | `music_hours` |
 
@@ -74,7 +75,7 @@ people. You can skip any of them.
 | # | Item | Scale | variable_name |
 |---|---|---|---|
 | 2.1 | **Pleasant feeling you would like:** | 1 = very unhappy, sad · 5 = neutral · 9 = very happy, pleased | `target_valence` |
-| 2.2 | **Energy you would like:** | 1 = very calm, relaxed, sleepy · 5 = neutral · 9 = very excited, alert, tense | `target_arousal` |
+| 2.2 | **Energy you would like:** | 1 = very calm, relaxed, sleepy · 5 = neutral · 9 = very excited, alert, wide awake | `target_arousal` |
 
 ---
 
@@ -89,7 +90,7 @@ possible (Bradley & Lang, 1994).
 | # | Item | Scale | variable_name |
 |---|---|---|---|
 | 3.1 | **How pleasant do you feel?** | 1 = very unhappy, sad · 5 = neutral · 9 = very happy, pleased | `valence_before` / `valence_after` |
-| 3.2 | **How much energy do you feel?** | 1 = very calm, relaxed, sleepy · 5 = neutral · 9 = very excited, alert, tense | `arousal_before` / `arousal_after` |
+| 3.2 | **How much energy do you feel?** | 1 = very calm, relaxed, sleepy · 5 = neutral · 9 = very excited, alert, wide awake | `arousal_before` / `arousal_after` |
 
 ---
 
@@ -122,7 +123,7 @@ Question 5.2 also tells us whether participants guessed the design (a blinding c
 > Thank you for taking part!
 >
 > **What we were testing.** One playlist started with music that matched your mood
-> before the session and then changed step by step towards the mood you chose. This is
+> before the respective playlist and then changed step by step towards the mood you chose. This is
 > called the "Iso-Principle" from music therapy. The other playlist went straight to the
 > mood you chose. Playlist [A/B] was the step-by-step one. We want to know which one
 > helps people move closer to the mood they want.
@@ -130,14 +131,13 @@ Question 5.2 also tells us whether participants guessed the design (a blinding c
 > [Show the why-cards for both playlists in the app.]
 >
 > Please do not tell other possible participants about the two kinds of playlists until
-> the study ends (late November), because it could change their answers.
+> the study ends, because it could change their answers.
 >
 > **Support.** If you are feeling low or stressed, support is available. At Cornell you
 > can contact Cornell Health Counseling and Psychological Services (CAPS). In the US you
 > can also call or text **988** (Suicide & Crisis Lifeline) at any time.
 >
-> If you want your data deleted, contact us before 17 November 2026 with your
-> participant number: **[P__]**.
+> For any future formal study, use the approved withdrawal instructions before enrollment.
 
 ---
 

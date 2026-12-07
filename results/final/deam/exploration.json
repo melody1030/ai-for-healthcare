@@ -1,0 +1,19 @@
+{
+  "cleaning": {
+    "Raw songs": 1802,
+    "Dropped, missing rating": 0,
+    "Dropped, rating out of 1-9": 0,
+    "Dropped, missing audio": "skipped (no MP3 files found)",
+    "Dropped, unreadable audio": "skipped (no MP3 files found)",
+    "Spread cutoff": 1.885,
+    "Dropped, high rater spread (> 1.885)": 179,
+    "Clean songs": 1623
+  },
+  "valence_mean": 4.915816389402342,
+  "arousal_mean": 4.781873074553296,
+  "valence_arousal_pearson_r": 0.6088961029218315,
+  "six_neighbor_targets": 40,
+  "eight_neighbor_targets": 36,
+  "unique_mood_pairs": 286,
+  "first_iso_gap_above_1": 113
+}

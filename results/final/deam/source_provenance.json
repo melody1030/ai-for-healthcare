@@ -1,0 +1,13 @@
+{
+  "provided_archive": "DEAM_Annotations.zip",
+  "archive_sha256": "8aef028d6b3d8592b755ae6aefc61c0f9962dce8af9c6bd231d4dc59d59670fd",
+  "annotation_files": {
+    "static_annotations_averaged_songs_2000_2058.csv": "cf13c6f00dde646a71446f0bdb1fbcfc69fa6061a7cafe37c98c95f6d6f93138",
+    "static_annotations_averaged_songs_1_2000.csv": "b07312724c1add58c09849eeee90c5b53cc54b5e4a97ff3e4f9505d5aa2a1b94",
+    "static_annotations_songs_2000_2058.csv": "195c6b7c2096652299b0b54135c130c28b34fe825f12a6570e1f18fc1347a5a0",
+    "static_annotations_songs_1_2000.csv": "945b0c44877b648439a032579f68a0f2683036c8cd0e874223327999e1cb2a68"
+  },
+  "catalog_sha256": "144cf45a36b41ee8eeb9f33395334dedfec93bb989e6f655eef81c4057f1ce65",
+  "primary_outputs_reproduced_byte_for_byte": true,
+  "dataset_scope": "song-level annotations; no MP3s"
+}

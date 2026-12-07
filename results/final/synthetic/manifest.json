@@ -1,0 +1,12 @@
+{
+  "source": "synthetic",
+  "rows": 800,
+  "catalog_sha256": "57b4afde4c1d56c64788542c54103e154b76f48a8be60ac6d6ed73f0c5305410",
+  "seed": 42,
+  "scenarios": 300,
+  "configurations": 45,
+  "records": 13500,
+  "supported_targets": 52,
+  "cleaning": null,
+  "scope": "Retrieval only, no audio or human outcome"
+}
